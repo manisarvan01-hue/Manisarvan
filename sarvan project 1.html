@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HostelCare · Maintenance Portal</title>
+<style>
+:root {
+  --site-primary: #245b50;
+  --site-on-primary: #ffffff;
+  --site-secondary: #dcece5;
+  --site-on-secondary: #173d35;
+  --site-background: #f4f7f5;
+  --site-on-background: #172522;
+  --site-font-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --site-font-heading: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --site-heading-scale: 1;
+  --site-spacing-scale: 1;
+  --site-radius-scale: 1;
+  --site-decoration-opacity: 1;
+  color-scheme: light dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--site-font-body); background: var(--site-background); color: var(--site-on-background); }
+#app { min-height: 100vh; width: 100%; background-color: light-dark(var(--site-background), #101916); color: light-dark(var(--site-on-background), #e8f0ec); border-radius: 0; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+.shell { display: grid; grid-template-columns: 248px minmax(0,1fr); min-height: 100vh; }
+aside { background: light-dark(#183d35,#132b26); color: #edf7f1; padding: calc(24px * var(--site-spacing-scale)); display:flex; flex-direction:column; gap:calc(28px * var(--site-spacing-scale)); }
+.brand { display:flex; align-items:center; gap:11px; font-weight:800; letter-spacing:-.5px; font-size:19px; }
+.brand-mark { width:38px;height:38px;border-radius:13px;background:var(--site-secondary);color:var(--site-on-secondary);display:grid;place-items:center;font-size:20px; }
+.brand small { display:block; color:#a9c6ba; font-size:10px; letter-spacing:1.5px; font-weight:700; margin-top:2px; }
+.nav-label { color:#8eafa1; font-size:10px; letter-spacing:1.6px; font-weight:800; padding:0 10px; }
+nav { display:grid; gap:6px; }
+nav button { border:0; background:transparent; color:#c7d9d1; text-align:left; padding:12px 13px; border-radius:12px; display:flex; align-items:center; gap:12px; font-size:13px; font-weight:650; }
+nav button.active, nav button:hover { background:#2b5a4e; color:#fff; }
+.nav-icon { width:20px; text-align:center; font-size:16px; }
+.sidebar-bottom { margin-top:auto; background:#234b41; border:1px solid #3c6659; padding:14px; border-radius:15px; font-size:12px; color:#d7e8df; line-height:1.5; }
+.sidebar-bottom strong { display:block; color:white; margin-bottom:4px; }
+main { min-width:0; padding:28px clamp(18px,4vw,48px) 48px; }
+.topbar { display:flex; align-items:center; justify-content:space-between; gap:15px; margin-bottom:28px; }
+.eyebrow { color:#688078; font-size:11px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; }
+h1 { font-family:var(--site-font-heading); font-size:calc(29px * var(--site-heading-scale)); letter-spacing:-1.2px; margin:7px 0 5px; }
+.sub { color:light-dark(#71817b,#a6b8b0); font-size:13px; margin:0; }
+.top-actions { display:flex; align-items:center; gap:10px; }
+.role-switch { border:1px solid light-dark(#d8e2dc,#34443e); background:light-dark(#fff,#1c2924); border-radius:12px; padding:9px 12px; color:inherit; font-size:12px; font-weight:700; }
+.avatar { width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--site-secondary);color:var(--site-on-secondary);font-size:12px;font-weight:800; }
+.view { display:none; } .view.active { display:block; }
+.stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin:23px 0; }
+.stat, .panel, .form-card { background:light-dark(#fff,#1a2722); border:1px solid light-dark(#e3ebe6,#2c3b35); border-radius:calc(17px * var(--site-radius-scale)); box-shadow:0 5px 18px rgba(20,50,38,.035); }
+.stat { padding:17px; }
+.stat-top { display:flex;justify-content:space-between;align-items:center;color:#71837b;font-size:11px;font-weight:700; }
+.stat-icon { width:31px;height:31px;border-radius:10px;display:grid;place-items:center;background:var(--site-secondary);color:var(--site-on-secondary);font-size:15px; }
+.stat-value { font-size:27px;font-weight:800;letter-spacing:-1px;margin:11px 0 3px; }
+.stat-note { color:#82928b;font-size:10px; }
+.section-head { display:flex;justify-content:space-between;align-items:center;gap:12px;margin:27px 0 13px; }
+h2 { font-size:16px;letter-spacing:-.3px;margin:0; }
+.muted { color:#82918a;font-size:11px;margin-top:4px; }
+.btn { border:0; border-radius:11px; padding:11px 15px; background:var(--site-primary); color:var(--site-on-primary); font-weight:750; font-size:12px; display:inline-flex;align-items:center;gap:8px; }
+.btn:hover { filter:brightness(1.08); }
+.btn.secondary { background:light-dark(#e8f0eb,#2a3b33);color:light-dark(#285448,#d9ebe1); }
+.btn.ghost { background:transparent;color:inherit;border:1px solid light-dark(#dce6df,#34443e); }
+.filters { display:flex;gap:9px;flex-wrap:wrap;align-items:center; }
+.search { min-width:190px; flex:1; max-width:270px; }
+input, select, textarea { width:100%; border:1px solid light-dark(#dce6e0,#394941); background:light-dark(#fff,#15211c); color:inherit; border-radius:10px; padding:11px 12px; outline:none; font-size:12px; }
+input:focus,select:focus,textarea:focus { border-color:#4e8b78; box-shadow:0 0 0 3px rgba(67,137,112,.12); }
+.filters select { width:auto; min-width:130px; }
+.table-wrap { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; min-width:650px; }
+th { text-align:left;color:#83928b;font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:800;padding:13px 15px;border-bottom:1px solid light-dark(#e8eee9,#2c3a34); }
+td { padding:15px;border-bottom:1px solid light-dark(#edf1ee,#293831);font-size:12px;vertical-align:middle; }
+tr:last-child td { border-bottom:0; }
+.issue-title { font-weight:750;display:block;margin-bottom:4px; }
+.issue-meta { color:#89978f;font-size:10px; }
+.id { color:#52766a;font-weight:800;font-size:11px; }
+.pill { display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap; }
+.pending { background:#fff1d8;color:#936319; } .progress { background:#e2efff;color:#315f9a; } .resolved { background:#dff3e7;color:#28734a; }
+.high { background:#ffe4e2;color:#a43d37; } .medium { background:#fff1d8;color:#936319; } .low { background:#e6f1ec;color:#477263; }
+.link-btn { border:0;background:none;color:#347765;font-size:11px;font-weight:800;padding:5px; }
+.empty { text-align:center;padding:35px;color:#87958e;font-size:12px; }
+.form-layout { display:grid;grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr);gap:17px;align-items:start; }
+.form-card { padding:22px; }
+.form-grid { display:grid;grid-template-columns:1fr 1fr;gap:14px; }
+.field { display:grid;gap:7px; }
+.field.full { grid-column:1/-1; }
+.field label { font-size:11px;font-weight:800;color:light-dark(#53675e,#b6c7bf); }
+textarea { min-height:105px;resize:vertical; }
+.hint-card { padding:20px;background:light-dark(#e7f1eb,#20372e);border-radius:16px;color:light-dark(#2a5143,#d9e9df);font-size:12px;line-height:1.65; }
+.hint-card h3 { margin:0 0 8px;font-size:14px; }
+.hint-card ul { padding-left:17px;margin:8px 0 0; }
+.notice { padding:12px 14px;border-radius:11px;background:light-dark(#edf6f0,#20372e);color:light-dark(#285a48,#cde5d5);font-size:11px;margin-bottom:15px; }
+.toast { position:fixed;right:22px;bottom:22px;background:#173d35;color:white;padding:13px 17px;border-radius:12px;box-shadow:0 8px 30px #0002;font-size:12px;z-index:20;display:none; }
+.modal-backdrop { position:fixed;inset:0;background:#0b1712a8;display:none;place-items:center;padding:18px;z-index:10; }
+.modal { width:min(510px,100%);background:light-dark(#fff,#1a2722);border:1px solid light-dark(#e1e9e3,#35443d);border-radius:18px;padding:22px;max-height:90vh;overflow:auto; }
+.modal-head { display:flex;justify-content:space-between;align-items:center;margin-bottom:16px; }
+.close { border:0;background:transparent;color:inherit;font-size:22px; }
+.detail-row { display:flex;justify-content:space-between;gap:15px;padding:11px 0;border-bottom:1px solid light-dark(#edf1ee,#2d3b35);font-size:12px; }
+.detail-row span:first-child { color:#83928b; }
+.timeline { margin:16px 0 4px;padding-left:18px;border-left:2px solid #d5e8dc; }
+.timeline p { font-size:11px;margin:0 0 14px;line-height:1.5; }
+.timeline b { display:block;font-size:11px; }
+.staff-tools { margin-top:16px;padding-top:15px;border-top:1px solid light-dark(#edf1ee,#2d3b35);display:grid;gap:10px; }
+.staff-tools label { font-size:11px;font-weight:800;color:#71837b; }
+.staff-tools .tool-grid { display:grid;grid-template-columns:1fr 1fr;gap:9px; }
+.mobile-menu { display:none; }
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.shell{grid-template-columns:205px minmax(0,1fr)}aside{padding:18px}.form-layout{grid-template-columns:1fr}}
+@media(max-width:650px){.shell{display:block}aside{display:none}.mobile-menu{display:inline-flex}.topbar{align-items:flex-start}.top-actions{gap:6px}.role-switch{max-width:120px}.stats{gap:9px}.stat{padding:13px}.stat-value{font-size:23px}main{padding:20px 15px 35px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.section-head{align-items:flex-start;flex-direction:column}.filters{width:100%}.search{max-width:none;width:100%}h1{font-size:25px}}
+</style>
+</head>
+<body>
+<div id="app"><div class="shell">
+<aside>
+  <div class="brand"><div class="brand-mark">⌂</div><div>HostelCare<small>MAINTENANCE PORTAL</small></div></div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav id="nav">
+    <button class="active" data-view="dashboard"><span class="nav-icon">▦</span>Dashboard</button>
+    <button data-view="new"><span class="nav-icon">＋</span>New complaint</button>
+    <button data-view="complaints"><span class="nav-icon">▤</span>All complaints</button>
+    <button data-view="history"><span class="nav-icon">◷</span>Repair history</button>
+  </nav>
+  <div class="sidebar-bottom"><strong>Need help?</strong>Report maintenance issues here and follow every update until the repair is complete.</div>
+</aside>
+<main>
+  <header class="topbar">
+    <div><div class="eyebrow">HOSTEL OPERATIONS / <span id="roleLabel">STUDENT VIEW</span></div><h1 id="pageTitle">Good morning 👋</h1><p class="sub" id="pageSub">Here’s what’s happening with your hostel maintenance.</p></div>
+    <div class="top-actions"><select class="role-switch" id="roleSwitch" aria-label="Choose portal view"><option value="student">Student view</option><option value="staff">Staff view</option></select><div class="avatar" id="avatar">ST</div></div>
+  </header>
+  <section class="view active" id="view-dashboard">
+    <div class="stats" id="stats"></div>
+    <div class="section-head"><div><h2>Recent complaints</h2><div class="muted">Latest maintenance requests across the hostel</div></div><button class="btn" onclick="showView('new')">＋ Raise a complaint</button></div>
+    <div class="panel table-wrap"><table><thead><tr><th>Complaint</th><th>Room</th><th>Priority</th><th>Status</th><th>Updated</th><th></th></tr></thead><tbody id="recentRows"></tbody></table></div>
+  </section>
+  <section class="view" id="view-new">
+    <div class="section-head"><div><h2>Report a maintenance issue</h2><div class="muted">Provide clear details so the team can resolve it faster.</div></div></div>
+    <div class="form-layout"><div class="form-card">
+      <div class="notice">✦ Your complaint will receive a unique ID after submission. Keep it to track progress.</div>
+      <form id="complaintForm"><div class="form-grid">
+        <div class="field"><label for="studentName">Student name *</label><input id="studentName" required placeholder="Enter your name" /></div>
+        <div class="field"><label for="room">Room number *</label><input id="room" required placeholder="e.g. A-204" /></div>
+        <div class="field"><label for="category">Issue category *</label><select id="category" required><option value="">Select category</option><option>Electrical</option><option>Plumbing</option><option>Furniture</option><option>Cleaning</option><option>Internet</option><option>Other</option></select></div>
+        <div class="field"><label for="priority">Priority *</label><select id="priority" required><option value="">Select priority</option><option value="Low">Low</option><option value="Medium" selected>Medium</option><option value="High">High</option></select></div>
+        <div class="field full"><label for="issueTitle">Short issue title *</label><input id="issueTitle" required placeholder="e.g. Bathroom tap is leaking" maxlength="70" /></div>
+        <div class="field full"><label for="description">Description *</label><textarea id="description" required placeholder="Explain where the issue is and what is happening..."></textarea></div>
+        <div class="field full"><button class="btn" type="submit">Submit complaint <span>→</span></button></div>
+      </div></form>
+    </div><div class="hint-card"><h3>Before you submit</h3>Help the maintenance team understand the issue clearly.<ul><li>Enter the correct room number.</li><li>Choose the closest issue category.</li><li>Mark urgent problems as high priority.</li><li>Describe the location and issue briefly.</li></ul><p><b>What happens next?</b><br/>Staff reviews your request, assigns priority, and updates the status as work progresses.</p></div></div>
+  </section>
+  <section class="view" id="view-complaints">
+    <div class="section-head"><div><h2>All complaints</h2><div class="muted">Search, filter and manage maintenance requests.</div></div><button class="btn" id="newFromList" onclick="showView('new')">＋ New complaint</button></div>
+    <div class="filters" style="margin-bottom:14px"><input class="search" id="searchInput" placeholder="Search ID, room or issue..." /><select id="statusFilter"><option value="All">All statuses</option><option>Pending</option><option>In Progress</option><option>Resolved</option></select><select id="priorityFilter"><option value="All">All priorities</option><option>High</option><option>Medium</option><option>Low</option></select></div>
+    <div class="panel table-wrap"><table><thead><tr><th>Complaint</th><th>Room</th><th>Category</th><th>Priority</th><th>Status</th><th>Updated</th><th>Action</th></tr></thead><tbody id="allRows"></tbody></table></div>
+  </section>
+  <section class="view" id="view-history"><div class="section-head"><div><h2>Repair history</h2><div class="muted">A record of completed maintenance work.</div></div></div><div class="panel table-wrap"><table><thead><tr><th>Complaint ID</th><th>Issue</th><th>Room</th><th>Resolved on</th><th>Repair notes</th></tr></thead><tbody id="historyRows"></tbody></table></div></section>
+</main></div></div>
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><div><div class="eyebrow">COMPLAINT DETAILS</div><h2 id="modalTitle">Complaint</h2></div><button class="close" onclick="closeModal()">×</button></div><div id="modalBody"></div></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const seed = [
+ {id:'HC-1024',name:'Aarav Kumar',room:'A-204',category:'Plumbing',title:'Bathroom tap is leaking',description:'Water keeps dripping from the washbasin tap.',priority:'High',status:'In Progress',created:'2026-11-01',updated:'2026-11-02',notes:'Plumber assigned; checking the tap fitting.',history:[{label:'Complaint submitted',date:'2026-11-01'},{label:'Marked as high priority',date:'2026-11-01'},{label:'Work started',date:'2026-11-02'}]},
+ {id:'HC-1023',name:'Diya Reddy',room:'B-112',category:'Electrical',title:'Tube light not working',description:'Ceiling light is not turning on.',priority:'Medium',status:'Pending',created:'2026-10-31',updated:'2026-10-31',notes:'',history:[{label:'Complaint submitted',date:'2026-10-31'}]},
+ {id:'HC-1022',name:'Rohan Das',room:'C-305',category:'Furniture',title:'Study table drawer stuck',description:'The drawer does not open properly.',priority:'Low',status:'Resolved',created:'2026-10-29',updated:'2026-10-30',notes:'Drawer rail adjusted and tested.',history:[{label:'Complaint submitted',date:'2026-10-29'},{label:'Work started',date:'2026-10-30'},{label:'Repair completed',date:'2026-10-30'}]},
+ {id:'HC-1021',name:'Meera Shah',room:'A-108',category:'Internet',title:'Wi-Fi connection unstable',description:'Connection drops frequently in the room.',priority:'Medium',status:'Pending',created:'2026-10-28',updated:'2026-10-28',notes:'',history:[{label:'Complaint submitted',date:'2026-10-28'}]}
+];
+let complaints;
+try { const stored=JSON.parse(localStorage.getItem('hostelcare_complaints')); complaints=Array.isArray(stored)?stored:seed; } catch(e) { complaints=seed; }
+let role='student';
+const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
+const fmt=d=>d?new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—';
+const save=()=>{try{localStorage.setItem('hostelcare_complaints',JSON.stringify(complaints));}catch(e){toast('Could not save data in this browser.');}};
+const statusClass=s=>s==='Resolved'?'resolved':s==='In Progress'?'progress':'pending';
+const pill=(s,kind='status')=>`<span class="pill ${kind==='status'?statusClass(s):String(s).toLowerCase()}">${esc(s)}</span>`;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2600);}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function val(id){return document.getElementById(id).value;}
+function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById('view-'+name).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));const titles={dashboard:['Good morning 👋','Here’s what’s happening with your hostel maintenance.'],new:['New complaint','Tell us what needs attention in your room.'],complaints:['Complaint management','Review requests and keep every repair moving.'],history:['Repair history','Completed work and maintenance records.']};document.getElementById('pageTitle').textContent=titles[name][0];document.getElementById('pageSub').textContent=titles[name][1];render();}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+document.getElementById('roleSwitch').addEventListener('change',e=>{role=e.target.value;document.getElementById('roleLabel').textContent=role.toUpperCase()+' VIEW';document.getElementById('avatar').textContent=role==='staff'?'SF':'ST';document.getElementById('newFromList').style.display=role==='staff'?'none':'inline-flex';toast(role==='staff'?'Staff controls enabled':'Student view enabled');render();});
+document.getElementById('complaintForm').addEventListener('submit',e=>{e.preventDefault();const nums=complaints.map(c=>Number(String(c.id).split('-')[1])||0);const next=Math.max(1024,...nums)+1;const date=today();const item={id:'HC-'+next,name:val('studentName').trim(),room:val('room').trim().toUpperCase(),category:val('category'),title:val('issueTitle').trim(),description:val('description').trim(),priority:val('priority'),status:'Pending',created:date,updated:date,notes:'',history:[{label:'Complaint submitted',date}]};complaints.unshift(item);save();e.target.reset();document.getElementById('priority').value='Medium';toast('Complaint submitted successfully · '+item.id);showView('complaints');openComplaint(item.id);});
+function row(c,staff=false){return `<tr><td><span class="issue-title">${esc(c.title)}</span><span class="issue-meta"><span class="id">${esc(c.id)}</span> · ${esc(c.name)}</span></td><td>${esc(c.room)}</td>${staff?`<td>${esc(c.category)}</td>`:''}<td>${pill(c.priority,'priority')}</td><td>${pill(c.status)}</td><td>${fmt(c.updated)}</td><td><button class="link-btn" onclick="openComplaint('${esc(c.id)}')">${staff?'Manage':'View'} →</button></td></tr>`;}
+function render(){
+ const pending=complaints.filter(c=>c.status==='Pending').length,progress=complaints.filter(c=>c.status==='In Progress').length,resolved=complaints.filter(c=>c.status==='Resolved').length,high=complaints.filter(c=>c.priority==='High'&&c.status!=='Resolved').length;
+ const cards=[['Total complaints',complaints.length,'All requests','▤'],['Pending',pending,'Waiting for review','◷'],['In progress',progress,'Currently being repaired','↗'],['Resolved',resolved,'Completed repairs','✓']];
+ document.getElementById('stats').innerHTML=cards.map(([label,value,note,icon])=>`<div class="stat"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><div class="stat-value">${value}</div><div class="stat-note">${note}</div></div>`).join('');
+ document.getElementById('recentRows').innerHTML=complaints.slice(0,5).map(c=>row(c)).join('')||'<tr><td colspan="6" class="empty">No complaints yet. Raise your first request.</td></tr>';
+ const q=val('searchInput').toLowerCase(),sf=val('statusFilter'),pf=val('priorityFilter');
+ const filtered=complaints.filter(c=>(sf==='All'||c.status===sf)&&(pf==='All'||c.priority===pf)&&[c.id,c.room,c.title,c.name,c.category].some(x=>String(x).toLowerCase().includes(q)));
+ document.getElementById('allRows').innerHTML=filtered.map(c=>row(c,role==='staff')).join('')||'<tr><td colspan="7" class="empty">No matching complaints found.</td></tr>';
+ const done=complaints.filter(c=>c.status==='Resolved');
+ document.getElementById('historyRows').innerHTML=done.map(c=>`<tr><td><span class="id">${esc(c.id)}</span></td><td><b>${esc(c.title)}</b></td><td>${esc(c.room)}</td><td>${fmt(c.updated)}</td><td>${esc(c.notes||'Repair completed.')}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No completed repairs yet.</td></tr>';
+}
+function openComplaint(id){const c=complaints.find(x=>x.id===id);if(!c)return;document.getElementById('modalTitle').textContent=c.title;let html=`<div class="detail-row"><span>Complaint ID</span><b class="id">${esc(c.id)}</b></div><div class="detail-row"><span>Student</span><b>${esc(c.name)}</b></div><div class="detail-row"><span>Room</span><b>${esc(c.room)}</b></div><div class="detail-row"><span>Category</span><b>${esc(c.category)}</b></div><div class="detail-row"><span>Priority</span>${pill(c.priority,'priority')}</div><div class="detail-row"><span>Status</span>${pill(c.status)}</div><div class="detail-row"><span>Submitted</span><b>${fmt(c.created)}</b></div><div class="detail-row"><span>Description</span><span style="max-width:65%;text-align:right">${esc(c.description)}</span></div><div class="detail-row"><span>Repair notes</span><span style="max-width:65%;text-align:right">${esc(c.notes||'No staff notes yet.')}</span></div><h3 style="font-size:12px;margin:17px 0 0">Activity timeline</h3><div class="timeline">${(c.history||[]).map(h=>`<p><b>${esc(h.label)}</b><span class="muted">${fmt(h.date)}</span></p>`).join('')}</div>`;
+ if(role==='staff'){html+=`<div class="staff-tools"><b style="font-size:12px">Staff update</b><div class="tool-grid"><div><label for="staffStatus">Update status</label><select id="staffStatus"><option ${c.status==='Pending'?'selected':''}>Pending</option><option ${c.status==='In Progress'?'selected':''}>In Progress</option><option ${c.status==='Resolved'?'selected':''}>Resolved</option></select></div><div><label for="staffPriority">Priority</label><select id="staffPriority"><option ${c.priority==='Low'?'selected':''}>Low</option><option ${c.priority==='Medium'?'selected':''}>Medium</option><option ${c.priority==='High'?'selected':''}>High</option></select></div></div><div><label for="staffNotes">Repair notes</label><textarea id="staffNotes" placeholder="Add work update or resolution notes...">${esc(c.notes)}</textarea></div><button class="btn" onclick="updateComplaint('${esc(c.id)}')">Save staff update</button></div>`;}
+ document.getElementById('modalBody').innerHTML=html;document.getElementById('modalBackdrop').style.display='grid';
+}
+function updateComplaint(id){const c=complaints.find(x=>x.id===id);if(!c)return;const nextStatus=document.getElementById('staffStatus').value,nextPriority=document.getElementById('staffPriority').value,notes=document.getElementById('staffNotes').value.trim(),date=today();if(nextStatus!==c.status){c.status=nextStatus;c.history.push({label:nextStatus==='Resolved'?'Repair completed':nextStatus==='In Progress'?'Work started':'Status changed to Pending',date});}if(nextPriority!==c.priority){c.priority=nextPriority;c.history.push({label:'Priority updated to '+nextPriority,date});}c.notes=notes;c.updated=date;save();render();openComplaint(id);toast('Complaint updated successfully');}
+function closeModal(){document.getElementById('modalBackdrop').style.display='none';}
+['searchInput','statusFilter','priorityFilter'].forEach(id=>document.getElementById(id).addEventListener(id==='searchInput'?'input':'change',render));
+render();
+</script>
+</body>
+</html>
